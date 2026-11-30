@@ -2,14 +2,19 @@
   "name": "notepad",
   "version": "1.0.0",
   "description": "",
-  "main": "server_test.js",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node server.js",
+    "start": "node server.js",
+    "test": "node tests/shopee.test.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "lz-string": "^1.5.0",
     "mongodb": "^7.3.0"

@@ -320,7 +320,7 @@
             text = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             
             // Highlight URLs
-            const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi;
+            const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|\b(?:s\.shopee\.vn|vn\.shp\.ee)\/[^\s]+)/gi;
             text = text.replace(urlRegex, function(match) {
                 let url = match;
                 let suffix = '';
@@ -485,7 +485,7 @@
             const cursorPos = editor.selectionStart;
             
             // Regex tìm các chuỗi bắt đầu bằng http://, https:// hoặc www.
-            const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi;
+            const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+|\b(?:s\.shopee\.vn|vn\.shp\.ee)\/[^\s]+)/gi;
             let match;
             
             while ((match = urlRegex.exec(text)) !== null) {
@@ -502,10 +502,18 @@
                 
                 // Kiểm tra xem vị trí con trỏ chuột có nằm trong khoảng của URL không
                 if (cursorPos >= start && cursorPos <= end) {
-                    if (/^www\./i.test(url)) {
-                        url = 'http://' + url;
+                    if (!/^https?:\/\//i.test(url)) {
+                        url = 'https://' + url;
                     }
-                    window.open(url, '_blank');
+                    try {
+                        const parsed = new URL(url);
+                        if (['s.shopee.vn', 'vn.shp.ee', 'shopee.vn', 'www.shopee.vn'].includes(parsed.hostname)) {
+                            url = '/api/shopee?url=' + encodeURIComponent(url);
+                        }
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                    } catch {
+                        alert('Link không hợp lệ.');
+                    }
                     break;
                 }
             }
