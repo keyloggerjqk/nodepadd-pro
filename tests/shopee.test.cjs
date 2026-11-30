@@ -66,6 +66,14 @@ async function run() {
     assert.equal(wrongMethod.statusCode, 405);
     delete process.env.SHOPEE_AFFILIATE_ID;
     assert.throws(() => affiliateLink(product), /SHOPEE_AFFILIATE_ID/);
+    const missingConfig = response();
+    await handler({ method: 'GET', query: { url: product } }, missingConfig);
+    assert.equal(missingConfig.statusCode, 503);
+    assert.match(missingConfig.body, /Chưa cấu hình/);
+    process.env.SHOPEE_AFFILIATE_ID = 'invalid';
+    assert.throws(() => affiliateLink(product), /SHOPEE_AFFILIATE_ID/);
+    process.env.SHOPEE_AFFILIATE_ID = ' 12345678901\n';
+    assert.equal(new URL(affiliateLink(product)).searchParams.get('affiliate_id'), '12345678901');
     return 'Shopee resolver and endpoint checks passed';
     } finally {
         if (previousId === undefined) delete process.env.SHOPEE_AFFILIATE_ID;

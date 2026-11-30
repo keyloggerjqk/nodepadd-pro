@@ -1,4 +1,4 @@
-const { parseShopeeUrl, resolveProduct, affiliateLink } = require('../lib/shopee');
+const { parseShopeeUrl, resolveProduct, affiliateLink, getAffiliateId } = require('../lib/shopee');
 
 module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -12,6 +12,19 @@ module.exports = async (req, res) => {
         parseShopeeUrl(req.query.url);
     } catch {
         return res.status(400).send('Link Shopee không hợp lệ.');
+    }
+    try {
+        getAffiliateId();
+    } catch {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        console.error('Shopee redirect: missing or invalid SHOPEE_AFFILIATE_ID.');
+        return res.status(503).send(`<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chưa cấu hình liên kết Shopee</title>
+<body style="font-family:system-ui;max-width:520px;margin:64px auto;padding:24px">
+<h1>Chưa cấu hình liên kết Shopee</h1>
+<p>Website chưa hoàn tất cấu hình chuyển liên kết. Vui lòng báo cho quản trị viên và thử lại sau.</p>
+<p>Bạn có thể đóng tab này để trở lại ghi chú.</p></body></html>`);
     }
     try {
         const landing = await resolveProduct(req.query.url);
