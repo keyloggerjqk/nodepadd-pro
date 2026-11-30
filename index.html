@@ -310,7 +310,7 @@
             function draw() {
                 ctx.clearRect(0, 0, width, height);
                 for (const p of particles) {
-                    const parallax = reducedMotion.matches ? 0 : p.depth * 16;
+                    const parallax = reducedMotion.matches ? 0 : p.depth * 90;
                     const x = ((p.x * width + Math.sin(elapsed * 0.1 + p.phase) * 13 * p.depth
                         + pointer.x * parallax) % (width + 40) + width + 40) % (width + 40) - 20;
                     const y = ((p.y * height - elapsed * p.speed * p.depth * 2
@@ -337,7 +337,7 @@
                 const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
                 lastTime = time;
                 elapsed += delta;
-                const smoothing = 1 - Math.exp(-delta * 3);
+                const smoothing = 1 - Math.exp(-delta * 8);
                 pointer.x += (pointer.targetX - pointer.x) * smoothing;
                 pointer.y += (pointer.targetY - pointer.y) * smoothing;
                 draw();
