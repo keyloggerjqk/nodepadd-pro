@@ -311,9 +311,9 @@
                 ctx.clearRect(0, 0, width, height);
                 for (const p of particles) {
                     const parallax = reducedMotion.matches ? 0 : p.depth * 90;
-                    const x = ((p.x * width + Math.sin(elapsed * 0.25 + p.phase) * 24 * p.depth
+                    const x = ((p.x * width + Math.sin(elapsed * 0.5 + p.phase) * 32 * p.depth
                         + pointer.x * parallax) % (width + 40) + width + 40) % (width + 40) - 20;
-                    const y = ((p.y * height - elapsed * p.speed * p.depth * 10
+                    const y = ((p.y * height - elapsed * p.speed * p.depth * 25
                         + pointer.y * parallax) % (height + 40) + height + 40) % (height + 40) - 20;
                     const radius = p.radius * (0.5 + p.depth);
                     const alpha = (0.22 + p.depth * 0.46) * (0.85 + Math.sin(elapsed * 0.5 + p.phase) * 0.15);
