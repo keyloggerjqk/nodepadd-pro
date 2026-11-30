@@ -12,7 +12,7 @@
     <style>
         /* --- CẤU HÌNH GIAO DIỆN --- */
         :root {
-            --bg-color: #272822; /* Màu nền Monokai */
+            --bg-color: #080b12;
             --text-color: #f8f8f2;
             --accent-color: #a6e22e; /* Màu xanh lá đặc trưng */
             --toolbar-height: 50px;
@@ -28,10 +28,20 @@
             overflow: hidden; /* Ngăn cuộn trang web, chỉ cuộn vùng nhập liệu */
         }
 
+        #particles-background {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
         /* --- THANH CÔNG CỤ --- */
         #toolbar {
             height: var(--toolbar-height);
-            background-color: #1e1f1c;
+            background-color: rgba(12, 16, 25, 0.88);
+            backdrop-filter: blur(12px);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -88,7 +98,8 @@
             left: 0;
             right: 0;
             box-sizing: border-box;
-            background-color: var(--bg-color);
+            background-color: rgba(8, 11, 18, 0.18);
+            z-index: 1;
         }
 
         #backdrop, #editor {
@@ -117,6 +128,7 @@
 
         #editor {
             color: var(--text-color);
+            text-shadow: 0 1px 4px #080b12, 0 0 8px #080b12;
             background-color: transparent;
             z-index: 2;
             resize: none;
@@ -233,6 +245,8 @@
 </head>
 <body>
 
+    <canvas id="particles-background" aria-hidden="true"></canvas>
+
     <div id="toolbar">
         <div class="brand">Notepad++ Lite</div>
         <div class="toolbar-buttons">
@@ -263,6 +277,96 @@
 
         <button class="close-btn" onclick="closeModal()">Đóng</button>
     </div>
+
+    <script>
+        // Vanilla canvas interpretation of the floating Particles visual style.
+        // No React runtime is needed by this HTML application.
+        (() => {
+            const canvas = document.getElementById('particles-background');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+            let width = 0, height = 0, particles = [], frame = null;
+            let lastTime = 0, elapsed = 0;
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                const ratio = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.round(width * ratio);
+                canvas.height = Math.round(height * ratio);
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                const count = Math.min(200, Math.max(55, Math.round(width * height / 6500)));
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random(), y: Math.random(), depth: 0.2 + Math.random() * 0.8,
+                    radius: 0.6 + Math.random() * 1.4, phase: Math.random() * Math.PI * 2,
+                    speed: 0.5 + Math.random() * 0.8,
+                    color: Math.random() > 0.8 ? '186,207,255' : '237,243,255'
+                }));
+                draw();
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (const p of particles) {
+                    const parallax = reducedMotion.matches ? 0 : p.depth * 16;
+                    const x = ((p.x * width + Math.sin(elapsed * 0.1 + p.phase) * 13 * p.depth
+                        + pointer.x * parallax) % (width + 40) + width + 40) % (width + 40) - 20;
+                    const y = ((p.y * height - elapsed * p.speed * p.depth * 2
+                        + pointer.y * parallax) % (height + 40) + height + 40) % (height + 40) - 20;
+                    const radius = p.radius * (0.5 + p.depth);
+                    const alpha = (0.22 + p.depth * 0.46) * (0.85 + Math.sin(elapsed * 0.5 + p.phase) * 0.15);
+                    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 4);
+                    glow.addColorStop(0, `rgba(${p.color},${alpha * 0.24})`);
+                    glow.addColorStop(1, `rgba(${p.color},0)`);
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius * 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = `rgba(${p.color},${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function animate(time) {
+                frame = null;
+                if (document.hidden || reducedMotion.matches) return;
+                const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+                lastTime = time;
+                elapsed += delta;
+                const smoothing = 1 - Math.exp(-delta * 3);
+                pointer.x += (pointer.targetX - pointer.x) * smoothing;
+                pointer.y += (pointer.targetY - pointer.y) * smoothing;
+                draw();
+                frame = requestAnimationFrame(animate);
+            }
+
+            function syncAnimation() {
+                if (frame !== null) cancelAnimationFrame(frame);
+                frame = null;
+                lastTime = 0;
+                draw();
+                if (!document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('pointermove', event => {
+                if (event.pointerType !== 'mouse') return;
+                pointer.targetX = event.clientX / width * 2 - 1;
+                pointer.targetY = event.clientY / height * 2 - 1;
+            }, { passive: true });
+            document.documentElement.addEventListener('pointerleave', () => {
+                pointer.targetX = pointer.targetY = 0;
+            });
+            window.addEventListener('resize', resize, { passive: true });
+            document.addEventListener('visibilitychange', syncAnimation);
+            reducedMotion.addEventListener('change', syncAnimation);
+            resize();
+            syncAnimation();
+        })();
+    </script>
 
     <script>
         const editor = document.getElementById('editor');
