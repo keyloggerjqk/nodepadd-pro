@@ -1,0 +1,11 @@
+[build]
+  command = "mkdir -p dist && cp index.html banner.html dist/"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/:id"
+  to = "/index.html"
+  status = 200

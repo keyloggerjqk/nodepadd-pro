@@ -1,5 +1,32 @@
 # Notepad++ Lite
 
+## Triển khai trên Netlify
+
+1. Đưa cả `netlify.toml` và `netlify/functions/notepad.mjs` lên kho Git cùng mã nguồn.
+2. Trong Netlify, chọn **Add new project → Import an existing project** và chọn kho Git.
+   Giữ thư mục gốc của dự án. Netlify đọc lệnh build từ `netlify.toml`, chỉ công khai
+   `dist/index.html`, `dist/banner.html` và chạy các API bằng Functions.
+3. Thêm `MONGODB_URI` trong Environment variables cho Functions, dùng cùng cơ sở
+   dữ liệu với Vercel để đọc được ghi chú cũ. Thêm `SHOPEE_AFFILIATE_ID` nếu dùng
+   chuyển hướng Shopee. Không đưa giá trị thật vào Git.
+4. Deploy và thử trên tên miền netlify.app trước. Kiểm tra `/api/docs`, mở một ghi
+   chú thử có mã 5 ký tự, thử lưu và mở lại liên kết. Tính năng chia sẻ trên giao diện
+   vẫn phụ thuộc vào dịch vụ rút gọn duongdz.space.
+5. Khi thử thành công, thêm `www.duongdzvl.ggff.net` vào Domain management, cập nhật
+   DNS theo chỉ dẫn của Netlify và kiểm tra HTTPS. Các URL thuộc nodepadd-pro.vercel.app
+   vẫn do Vercel quản lý.
+
+## Banner Adsterra
+
+Trang chủ dùng `banner.html` từ tên miền còn lại của cùng dự án để cách ly
+mã quảng cáo khỏi trình soạn thảo. Cần giữ cả `www.duongdzvl.ggff.net` và
+`nodepadd-pro.netlify.app` hoạt động độc lập. Không chuyển hướng hai tên miền
+này về nhau. Không dùng `srcdoc` với quyền `allow-same-origin`.
+`banner.html` chọn mã theo trang cha và kích thước 728×90 hoặc 320×50.
+Liên kết ghi chú, URL có query và màn hình nhỏ hơn 320×360 không tải quảng cáo.
+Mở `/#kiem-tra-banner` để xem trạng thái. Trong Chrome DevTools, kiểm tra
+ảnh tải thành công và sự kiện `base.render.success` trong yêu cầu tới `/25`.
+
 ## Chạy local
 
 Yêu cầu Node.js 22 trở lên.

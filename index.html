@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Notepad++ Lite</title>
     
@@ -91,10 +92,19 @@
         }
 
         /* --- VÙNG SOẠN THẢO --- */
+        body {
+            --banner-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        /* Leave room for Netlify's 197 × 64 badge when it overlaps a centered banner. */
+        @media (max-width: 714px), (min-width: 728px) and (max-width: 1122px) and (min-height: 500px) {
+            body:has(#nl-badge-frame) {
+                --banner-bottom: max(68px, env(safe-area-inset-bottom, 0px));
+            }
+        }
         #editor-container {
             position: absolute;
             top: var(--toolbar-height);
-            bottom: 0;
+            bottom: var(--banner-space, 0px);
             left: 0;
             right: 0;
             box-sizing: border-box;
@@ -259,6 +269,95 @@
         <div id="backdrop"><div id="highlights"></div></div>
         <textarea id="editor" placeholder="Nhập nội dung vào đây..." spellcheck="false"></textarea>
     </div>
+
+    <script>
+        (() => {
+            // Keep third-party scripts on a different origin from the editor.
+            const bannerOrigin = {
+                'https://www.duongdzvl.ggff.net': 'https://nodepadd-pro.netlify.app',
+                'https://nodepadd-pro.netlify.app': 'https://www.duongdzvl.ggff.net'
+            }[location.origin];
+            const diagnostic = location.hash === '#kiem-tra-banner';
+            if (!bannerOrigin || window !== window.top || location.pathname !== '/' || location.search || (location.hash && !diagnostic)) return;
+
+            const report = document.createElement('output');
+            if (diagnostic) {
+                report.style.cssText = 'position:fixed;top:60px;left:12px;right:12px;max-width:460px;margin:auto;z-index:101;padding:14px;background:#182131;color:white;border:1px solid #536681;border-radius:10px;font:14px/1.6 system-ui;white-space:pre-line';
+                report.setAttribute('role', 'status');
+                document.body.append(report);
+            }
+            function status(message) {
+                if (!diagnostic) return;
+                const size = frame ? ' · ' + frame.dataset.slotWidth + '×' + frame.height : '';
+                report.textContent = 'Kiểm tra banner · ' + location.hostname + size + '\n' + message;
+            }
+
+            const desktop = matchMedia('(min-width: 728px) and (min-height: 500px)');
+            const fits = matchMedia('(min-width: 320px) and (min-height: 360px)');
+            let frame;
+            let emptyTimer;
+            function clearBanner() {
+                clearTimeout(emptyTimer);
+                frame?.remove();
+                frame = null;
+                document.body.style.removeProperty('--banner-space');
+            }
+            window.addEventListener('message', event => {
+                if (!frame || event.origin !== bannerOrigin || event.source !== frame.contentWindow) return;
+                switch (event.data) {
+                    case 'banner-ready':
+                        status('Đang tải mã quảng cáo từ bauval.org…');
+                        break;
+                    case 'banner-asset':
+                        clearTimeout(emptyTimer);
+                        status('Đã tải ảnh quảng cáo trong khung.');
+                        break;
+                    case 'banner-frame':
+                        clearTimeout(emptyTimer);
+                        status('Đã tạo nội dung quảng cáo. Chưa xác minh được ảnh bên trong.');
+                        break;
+                    case 'banner-failed':
+                        status('Không tải được mã từ bauval.org. Kiểm tra trình chặn quảng cáo và mạng.');
+                        clearBanner();
+                        break;
+                    case 'banner-empty':
+                        status('Mã đã tải nhưng chưa nhận được nội dung quảng cáo.');
+                        clearBanner();
+                        break;
+                }
+            });
+            function updateBanner() {
+                const [width, height] = desktop.matches ? [728, 90] : [320, 50];
+
+                if (frame && fits.matches && Number(frame.dataset.slotWidth) === width) return;
+                clearBanner();
+                if (!fits.matches) {
+                    status('Cần cửa sổ rộng ít nhất 320 px và cao ít nhất 360 px.');
+                    return;
+                }
+
+                frame = document.createElement('iframe');
+                frame.title = 'Quảng cáo';
+                frame.dataset.slotWidth = width;
+                frame.width = '100%';
+                frame.height = height;
+                frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox');
+                frame.referrerPolicy = 'origin';
+                frame.style.cssText = 'position:fixed;bottom:0;left:0;border:0;z-index:2;height:calc(' + height + 'px + var(--banner-bottom))';
+                frame.src = bannerOrigin + '/banner.html?width=' + width;
+                document.body.style.setProperty('--banner-space', 'calc(' + (height + 8) + 'px + var(--banner-bottom))');
+                status('Đang kết nối khung quảng cáo…');
+                emptyTimer = setTimeout(() => {
+                    status('Sau 30 giây chưa nhận được phản hồi từ khung quảng cáo. Kiểm tra trình chặn quảng cáo và mạng.');
+                    clearBanner();
+                }, 30000);
+                document.body.append(frame);
+            }
+            desktop.addEventListener('change', updateBanner);
+            fits.addEventListener('change', updateBanner);
+            updateBanner();
+        })();
+    </script>
 
     <div id="result-modal">
         <h3>Đã lưu thành công!</h3>

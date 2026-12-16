@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="referrer" content="origin">
+<title>Quảng cáo</title>
+<style>body{margin:0;overflow:hidden}#slot{margin:0 auto}iframe{border:0;vertical-align:top}</style>
+<body>
+<script>
+(() => {
+    const custom = 'https://www.duongdzvl.ggff.net';
+    const netlify = 'https://nodepadd-pro.netlify.app';
+    const parentOrigin = { [netlify]: custom, [custom]: netlify }[location.origin];
+    if (!parentOrigin || window === parent || document.referrer !== parentOrigin + '/') return;
+    if (location.ancestorOrigins?.length && location.ancestorOrigins[0] !== parentOrigin) return;
+
+    // Choose the placement registered for the page containing this frame.
+    const width = Number(new URLSearchParams(location.search).get('width'));
+    if (width !== 320 && width !== 728) return;
+    const height = width === 320 ? 50 : 90;
+    const key = {
+        [custom]: {
+            728: 'fa654bc2f7b54992a58b13c87b80cab6',
+            320: 'fdaa82347606b2e0aa3a02d29cf068dc'
+        },
+        [netlify]: {
+            728: 'e13cc35d2ea3c564eb0d94c94182e6d3',
+            320: '44643dfd4b8e9114d03df657d5fb2270'
+        }
+    }[parentOrigin][width];
+    const notify = message => parent.postMessage(message, parentOrigin);
+    notify('banner-ready');
+    window.atOptions = { key, format: 'iframe', height, width, params: {} };
+
+    function checkContent() {
+        const box = document.querySelector('#slot');
+        const inner = box.querySelector('iframe');
+        const doc = inner ? inner.contentDocument : box;
+        const image = doc?.querySelector('img');
+        if (image?.naturalWidth >= 100 && image.naturalHeight >= 30) return 'banner-asset';
+        if (doc?.querySelector('video,canvas,iframe') || (inner && !doc)) return 'banner-frame';
+    }
+    function checkAfterLoad() {
+        const start = performance.now();
+        function check() {
+            const state = checkContent();
+            if (state) notify(state);
+            else if (performance.now() - start >= 15000) notify('banner-empty');
+            else setTimeout(check, 300);
+        }
+        check();
+    }
+    const slot = document.createElement('div');
+    slot.id = 'slot';
+    slot.style.width = width + 'px';
+    slot.style.height = height + 'px';
+    document.body.append(slot);
+    const script = document.createElement('script');
+    script.dataset.cfasync = 'false';
+    script.src = 'https://bauval.org/22/' + key;
+    script.onload = checkAfterLoad;
+    script.onerror = () => notify('banner-failed');
+    slot.append(script);
+})();
+</script>
+</body>
+</html>

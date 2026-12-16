@@ -1,5 +1,3 @@
-const { MongoClient } = require('mongodb');
-
 let cachedClient = null;
 
 async function connectToDatabase() {
@@ -12,6 +10,8 @@ async function connectToDatabase() {
         throw new Error('Vui lòng thêm MONGODB_URI vào biến môi trường');
     }
     
+    // Keep the driver import visible to Netlify's ESM dependency tracer.
+    const { MongoClient } = await import('mongodb');
     const client = new MongoClient(uri);
     await client.connect();
     cachedClient = client;
