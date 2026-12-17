@@ -18,12 +18,14 @@
 
 ## Banner Adsterra
 
-Trang chủ dùng `banner.html` từ tên miền còn lại của cùng dự án để cách ly
+Trang chủ và trang ghi chú dùng `banner.html` từ tên miền còn lại của cùng dự án để cách ly
 mã quảng cáo khỏi trình soạn thảo. Cần giữ cả `www.duongdzvl.ggff.net` và
 `nodepadd-pro.netlify.app` hoạt động độc lập. Không chuyển hướng hai tên miền
 này về nhau. Không dùng `srcdoc` với quyền `allow-same-origin`.
 `banner.html` chọn mã theo trang cha và kích thước 728×90 hoặc 320×50.
-Liên kết ghi chú, URL có query và màn hình nhỏ hơn 320×360 không tải quảng cáo.
+Banner tải ngay trên trang chủ, liên kết `/?data=…` và đường dẫn ghi chú 5 ký tự.
+Khung chỉ nhận tên miền gốc qua referrer và kích thước qua URL. Màn hình
+nhỏ hơn 320×360 không hiển thị banner. Ghi chú mở độc lập với quảng cáo.
 Mở `/#kiem-tra-banner` để xem trạng thái. Trong Chrome DevTools, kiểm tra
 ảnh tải thành công và sự kiện `base.render.success` trong yêu cầu tới `/25`.
 

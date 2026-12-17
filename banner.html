@@ -56,6 +56,7 @@
     document.body.append(slot);
     const script = document.createElement('script');
     script.dataset.cfasync = 'false';
+    script.fetchPriority = 'high';
     script.src = 'https://bauval.org/22/' + key;
     script.onload = checkAfterLoad;
     script.onerror = () => notify('banner-failed');

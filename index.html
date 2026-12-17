@@ -8,7 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Notepad++ Lite</title>
     
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
+    <link rel="preconnect" href="https://bauval.org" media="(min-width: 320px) and (min-height: 360px)">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
 
     <style>
         /* --- CẤU HÌNH GIAO DIỆN --- */
@@ -278,7 +279,8 @@
                 'https://nodepadd-pro.netlify.app': 'https://www.duongdzvl.ggff.net'
             }[location.origin];
             const diagnostic = location.hash === '#kiem-tra-banner';
-            if (!bannerOrigin || window !== window.top || location.pathname !== '/' || location.search || (location.hash && !diagnostic)) return;
+            const editorPage = location.pathname === '/' || /^\/[a-zA-Z0-9_-]{5}\/?$/.test(location.pathname);
+            if (!bannerOrigin || window !== window.top || !editorPage) return;
 
             const report = document.createElement('output');
             if (diagnostic) {
@@ -296,8 +298,12 @@
             const fits = matchMedia('(min-width: 320px) and (min-height: 360px)');
             let frame;
             let emptyTimer;
+            const loading = document.createElement('div');
+            loading.textContent = 'Đang tải quảng cáo…';
+            loading.style.cssText = 'position:fixed;bottom:var(--banner-bottom);left:50%;transform:translateX(-50%);display:grid;place-items:center;background:#101723;color:#abb8ca;font:13px system-ui;z-index:1';
             function clearBanner() {
                 clearTimeout(emptyTimer);
+                loading.remove();
                 frame?.remove();
                 frame = null;
                 document.body.style.removeProperty('--banner-space');
@@ -309,10 +315,12 @@
                         status('Đang tải mã quảng cáo từ bauval.org…');
                         break;
                     case 'banner-asset':
+                        loading.remove();
                         clearTimeout(emptyTimer);
                         status('Đã tải ảnh quảng cáo trong khung.');
                         break;
                     case 'banner-frame':
+                        loading.remove();
                         clearTimeout(emptyTimer);
                         status('Đã tạo nội dung quảng cáo. Chưa xác minh được ảnh bên trong.');
                         break;
@@ -351,7 +359,9 @@
                     status('Sau 30 giây chưa nhận được phản hồi từ khung quảng cáo. Kiểm tra trình chặn quảng cáo và mạng.');
                     clearBanner();
                 }, 30000);
-                document.body.append(frame);
+                loading.style.width = width + 'px';
+                loading.style.height = height + 'px';
+                document.body.append(loading, frame);
             }
             desktop.addEventListener('change', updateBanner);
             fits.addEventListener('change', updateBanner);
@@ -478,7 +488,7 @@
         const qrImage = document.getElementById('qr-image');
 
         // 1. TẢI NỘI DUNG TỪ URL KHI MỞ WEB
-        window.onload = async function() {
+        document.addEventListener('DOMContentLoaded', async function() {
             const urlParams = new URLSearchParams(window.location.search);
             const data = urlParams.get('data');
             
@@ -515,7 +525,7 @@
             } else {
                 updateHighlights();
             }
-        };
+        });
 
         function updateHighlights() {
             let text = editor.value;
